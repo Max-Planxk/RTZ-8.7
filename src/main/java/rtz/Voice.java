@@ -32,4 +32,8 @@ public class Voice {
         return oscillator.nextSample() *
                 envelope.level(time, holdSeconds);
     }
+    public boolean isFinished() {
+    return (double) frame / sampleRate
+            >= holdSeconds + envelope.release();
+}
 }
