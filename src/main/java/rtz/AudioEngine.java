@@ -14,7 +14,7 @@ public class AudioEngine implements AutoCloseable {
             new ArrayBlockingQueue<>(32);
 
     private final AtomicInteger dropped = new AtomicInteger();
-    private final StereoMixer mixer = new StereoMixer();
+    private final StudioRenderer mixer = new StudioRenderer(BLOCK);
     private final PcmTap tap = new PcmTap(4096);
     private final SourceDataLine line;
     private final Thread audioThread;
@@ -64,7 +64,7 @@ public class AudioEngine implements AutoCloseable {
                     }
                 }
 
-                mixer.render(pcm, BLOCK);
+                dropped.addAndGet(mixer.render(pcm, BLOCK));
                 tap.accept(pcm, BLOCK);
 
                 int written = line.write(pcm, 0, pcm.length);
@@ -82,6 +82,15 @@ public class AudioEngine implements AutoCloseable {
             running = false;
             line.close();
         }
+    }
+
+    public void startLoop(double bpm, StepPattern pattern) {
+        if (!running) throw new IllegalStateException("Audio engine is stopped");
+        mixer.startLoop(bpm, pattern);
+    }
+
+    public void stopLoop() {
+        mixer.stopLoop();
     }
 
     public double[] latestSamples() {

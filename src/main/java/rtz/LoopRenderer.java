@@ -7,7 +7,7 @@ public class LoopRenderer {
 
     private final StepSequencer clock;
     private final StepPattern pattern;
-    private final StereoMixer mixer = new StereoMixer();
+    private final StereoMixer mixer;
     private final byte[] scratch;
 
     private long frame;
@@ -16,6 +16,12 @@ public class LoopRenderer {
 
     public LoopRenderer(double bpm, StepPattern pattern,
                         int blockFrames) {
+        this(bpm, pattern, blockFrames, new StereoMixer());
+    }
+
+    public LoopRenderer(double bpm, StepPattern pattern,
+                        int blockFrames, StereoMixer mixer) {
+        this.mixer = Objects.requireNonNull(mixer);
         if (blockFrames < 1 || blockFrames > 8192) {
             throw new IllegalArgumentException("Invalid block size");
         }
