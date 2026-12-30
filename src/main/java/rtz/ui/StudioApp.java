@@ -15,6 +15,7 @@ import java.util.Set;
 public class StudioApp extends Application {
     private AudioEngine engine;
     private InstrumentControls controls;
+    private AnalyserView analyser;
     private final Label status = new Label("Ready");
     private final Set<KeyCode> held = new HashSet<>();
 
@@ -32,10 +33,11 @@ public class StudioApp extends Application {
         subtitle.setStyle("-fx-text-fill: #bac1c9; -fx-font-size: 12;");
 
         controls = new InstrumentControls();
+        analyser = new AnalyserView(() -> engine == null ? null : engine.latestSamples());
 
         HBox modules = new HBox(14,
                 controls,
-                panel("02  ANALYSER", "FFT spectrum"),
+                analyser,
                 panel("03  MIXER", "Stereo channels"));
 
         VBox sequencer = panel("04  SEQUENCER", "16-step pattern");
@@ -135,6 +137,7 @@ public class StudioApp extends Application {
 
     @Override
     public void stop() throws Exception {
+        if (analyser != null) analyser.stop();
         if (engine != null) engine.close();
     }
 
