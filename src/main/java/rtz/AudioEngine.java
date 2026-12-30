@@ -15,6 +15,7 @@ public class AudioEngine implements AutoCloseable {
 
     private final AtomicInteger dropped = new AtomicInteger();
     private final StereoMixer mixer = new StereoMixer();
+    private final PcmTap tap = new PcmTap(4096);
     private final SourceDataLine line;
     private final Thread audioThread;
 
@@ -64,6 +65,7 @@ public class AudioEngine implements AutoCloseable {
                 }
 
                 mixer.render(pcm, BLOCK);
+                tap.accept(pcm, BLOCK);
 
                 int written = line.write(pcm, 0, pcm.length);
 
@@ -80,6 +82,10 @@ public class AudioEngine implements AutoCloseable {
             running = false;
             line.close();
         }
+    }
+
+    public double[] latestSamples() {
+        return tap.snapshot();
     }
 
     public int droppedNotes() {
