@@ -14,6 +14,7 @@ import java.util.Set;
 
 public class StudioApp extends Application {
     private AudioEngine engine;
+    private InstrumentControls controls;
     private final Label status = new Label("Ready");
     private final Set<KeyCode> held = new HashSet<>();
 
@@ -30,8 +31,10 @@ public class StudioApp extends Application {
         Label subtitle = new Label("DIGITAL SYNTHESIZER STUDIO");
         subtitle.setStyle("-fx-text-fill: #bac1c9; -fx-font-size: 12;");
 
+        controls = new InstrumentControls();
+
         HBox modules = new HBox(14,
-                panel("01  OSCILLATORS", "Waveform controls"),
+                controls,
                 panel("02  ANALYSER", "FFT spectrum"),
                 panel("03  MIXER", "Stereo channels"));
 
@@ -49,7 +52,12 @@ public class StudioApp extends Application {
         root.getChildren().addAll(title, subtitle,
                 modules, sequencer, keyboard, status);
 
-        Scene scene = new Scene(root, 1000, 720);
+        javafx.scene.control.ScrollPane scroll =
+                new javafx.scene.control.ScrollPane(root);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        scroll.setStyle("-fx-background: #111417;");
+        Scene scene = new Scene(scroll, 1100, 820);
 
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             int note = midiFor(event.getCode());
@@ -96,7 +104,7 @@ public class StudioApp extends Application {
         try {
             if (engine == null) engine = new AudioEngine();
 
-            boolean accepted = engine.trigger(note, 0);
+            boolean accepted = engine.trigger(note, controls.snapshot());
 
             status.setText(accepted
                     ? "Queued MIDI note " + note
