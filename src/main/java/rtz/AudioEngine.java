@@ -33,17 +33,18 @@ public class AudioEngine implements AutoCloseable {
     }
 
     public boolean trigger(int midiNote, double pan) {
-        if (!Double.isFinite(pan) || pan < -1 || pan > 1) {
-            throw new IllegalArgumentException("Invalid pan");
-        }
+        InstrumentSettings defaults = InstrumentSettings.defaults();
 
+        return trigger(midiNote, new InstrumentSettings(
+                defaults.waveform(), pan,
+                defaults.holdSeconds(), defaults.envelope()));
+    }
+
+    public boolean trigger(int midiNote, InstrumentSettings settings) {
         if (!running) return false;
 
-        Voice voice = new Voice(
-                Oscillator.Waveform.TRIANGLE, midiNote, RATE,
-                1.5, new Adsr(0.03, 0.15, 0.7, 0.3));
-
-        return queue.offer(new Note(voice, pan));
+        Voice voice = settings.createVoice(midiNote, RATE);
+        return queue.offer(new Note(voice, settings.pan()));
     }
 
     private void audioLoop() {
